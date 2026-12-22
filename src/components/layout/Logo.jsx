@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../../lib/router";
 import { SITE_NAME } from "../../lib/config";
 
 export default function Logo({ className = "" }) {

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "../lib/router";
 import toast from "react-hot-toast";
 import { api, errorMessage } from "../lib/api";
 import useAuth from "../hooks/useAuth";
@@ -58,7 +58,6 @@ export function WishlistProvider({ children }) {
     return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useWishlist() {
     const ctx = useContext(WishlistContext);
     if (!ctx) throw new Error("useWishlist must be used inside WishlistProvider");

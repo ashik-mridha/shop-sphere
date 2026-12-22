@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../lib/router";
 import { ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
 import Button from "../ui/Button";

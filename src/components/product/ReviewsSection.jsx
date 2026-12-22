@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "../../lib/router";
 import { BadgeCheck, ThumbsUp } from "lucide-react";
 import toast from "react-hot-toast";
 import useFetch from "../../hooks/useFetch";

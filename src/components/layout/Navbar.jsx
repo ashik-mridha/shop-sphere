@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "../../lib/router";
 import { Heart, LayoutDashboard, LogIn, LogOut, Menu, Search, ShoppingCart, UserRound, X } from "lucide-react";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";

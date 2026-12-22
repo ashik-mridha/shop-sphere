@@ -16,9 +16,18 @@ export function formatDateRange(range) {
 export const ORDER_STATUS = {
     pending_payment: { label: "Awaiting payment", tone: "warning" },
     processing: { label: "Processing", tone: "info" },
+    approved: { label: "Approved", tone: "primary" },
     shipped: { label: "Shipped", tone: "primary" },
     delivered: { label: "Delivered", tone: "success" },
+    completed: { label: "Completed", tone: "success" },
     cancelled: { label: "Cancelled", tone: "danger" },
+};
+
+export const ORDER_TRANSITIONS = {
+    processing: ["approved", "shipped"],
+    approved: ["shipped"],
+    shipped: ["delivered", "completed"],
+    delivered: ["completed"],
 };
 
 export const PAYMENT_STATUS = {

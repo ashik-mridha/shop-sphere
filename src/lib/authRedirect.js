@@ -1,6 +1,9 @@
 const KEY = "shopsphere_post_login";
 
-export const dashboardFor = (role) => (String(role).toLowerCase() === "admin" ? "/admin/dashboard" : "/user/dashboard");
+export const dashboardFor = (role) => {
+    const normalized = String(role).toLowerCase();
+    return normalized === "admin" ? "/admin/dashboard" : normalized === "seller" ? "/seller/dashboard" : "/user/dashboard";
+};
 
 /** Only same-site paths, never the auth pages themselves (prevents open redirects and loops). */
 export function safePath(path) {
@@ -11,11 +14,12 @@ export function safePath(path) {
 
 /** Where a signed-in user should land: the page they asked for, if their role may open it, else their dashboard. */
 export function resolveDestination(role, wanted) {
-    const isAdmin = String(role).toLowerCase() === "admin";
+    const normalizedRole = String(role).toLowerCase();
     const path = safePath(wanted);
     if (!path) return dashboardFor(role);
-    if (path.startsWith("/admin") && !isAdmin) return dashboardFor(role);
-    if (path.startsWith("/user") && isAdmin) return dashboardFor(role);
+    if (path.startsWith("/admin") && normalizedRole !== "admin") return dashboardFor(role);
+    if (path.startsWith("/seller") && normalizedRole !== "seller") return dashboardFor(role);
+    if (path.startsWith("/user") && normalizedRole !== "user") return dashboardFor(role);
     return path;
 }
 

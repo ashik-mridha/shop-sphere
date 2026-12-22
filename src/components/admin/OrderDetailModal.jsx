@@ -8,9 +8,7 @@ import ConfirmDialog from "../ui/ConfirmDialog";
 import LazyImage from "../ui/LazyImage";
 import { OrderStatusBadge, PaymentStatusBadge } from "../ui/StatusBadge";
 import { api, errorMessage } from "../../lib/api";
-import { formatDateRange, formatDateTime, formatMoney, ORDER_STATUS } from "../../lib/format";
-
-const NEXT = ["processing", "shipped", "delivered"];
+import { formatDateRange, formatDateTime, formatMoney, ORDER_STATUS, ORDER_TRANSITIONS } from "../../lib/format";
 
 function Row({ label, value, strong }) {
     return (
@@ -23,15 +21,16 @@ function Row({ label, value, strong }) {
 
 export default function OrderDetailModal({ order: initial, onClose, onChanged }) {
     const [order, setOrder] = useState(initial);
-    const [status, setStatus] = useState(NEXT.includes(initial.status) ? initial.status : "processing");
+    const [status, setStatus] = useState(ORDER_TRANSITIONS[initial.status]?.[0] || "");
     const [saving, setSaving] = useState(false);
     const [confirmRefund, setConfirmRefund] = useState(false);
     const [refunding, setRefunding] = useState(false);
 
     const paid = order.paymentStatus === "paid";
     const cancelled = order.status === "cancelled";
-    const canUpdate = paid && !cancelled;
-    const canRefund = paid && Boolean(order.paymentIntentId);
+    const nextStatuses = ORDER_TRANSITIONS[order.status] || [];
+    const canUpdate = paid && !cancelled && nextStatuses.length > 0;
+    const canRefund = (paid || (order.paymentStatus === "pending" && order.needsReview)) && Boolean(order.paymentIntentId);
     const a = order.shippingAddress || {};
 
     let blockedReason = "";
@@ -43,6 +42,7 @@ export default function OrderDetailModal({ order: initial, onClose, onChanged })
         try {
             const res = await api.patch(`/admin/orders/${order._id}/status`, { status });
             setOrder(res.data);
+            setStatus(ORDER_TRANSITIONS[res.data.status]?.[0] || "");
             toast.success("Order status updated");
             onChanged();
         } catch (error) {
@@ -99,6 +99,7 @@ export default function OrderDetailModal({ order: initial, onClose, onChanged })
                                         <p className="text-xs text-muted">
                                             {formatMoney(i.unitPrice)} × {i.quantity}
                                             {i.variant && (i.variant.color || i.variant.size) ? ` · ${[i.variant.color, i.variant.size].filter(Boolean).join(" / ")}` : ""}
+                                            {i.fulfillmentStatus && ` · ${ORDER_STATUS[i.fulfillmentStatus]?.label || i.fulfillmentStatus}`}
                                         </p>
                                     </div>
                                     <span className="text-sm font-bold">{formatMoney(i.lineTotal)}</span>
@@ -165,13 +166,14 @@ export default function OrderDetailModal({ order: initial, onClose, onChanged })
                                 disabled={!canUpdate}
                                 onChange={(e) => setStatus(e.target.value)}
                             >
-                                {NEXT.map((s) => <option key={s} value={s}>{ORDER_STATUS[s].label}</option>)}
+                                {nextStatuses.map((s) => <option key={s} value={s}>{ORDER_STATUS[s].label}</option>)}
                             </Select>
-                            <Button onClick={updateStatus} loading={saving} disabled={!canUpdate || status === order.status}>Update status</Button>
+                            <Button onClick={updateStatus} loading={saving} disabled={!canUpdate || !status || status === order.status}>Update status</Button>
                             <Button variant="danger-soft" onClick={() => setConfirmRefund(true)} disabled={!canRefund}>Refund order</Button>
                         </div>
                         {blockedReason && <p className="mt-3 text-xs text-muted">{blockedReason}</p>}
                         {order.paymentStatus === "refunded" && <p className="mt-3 text-xs text-muted">This order has been refunded and its items were returned to stock.</p>}
+                        {paid && !canUpdate && <p className="mt-3 text-xs text-muted">This order has completed fulfillment and cannot move forward.</p>}
                         {canUpdate && <p className="mt-3 text-xs text-muted">Paid orders are cancelled by refunding them, which also restocks the items.</p>}
                     </section>
                 </div>
@@ -182,7 +184,7 @@ export default function OrderDetailModal({ order: initial, onClose, onChanged })
                 danger
                 loading={refunding}
                 title="Refund this order?"
-                message={`${formatMoney(order.total)} will be returned to the customer through Stripe, the order will be cancelled and its items restocked. This cannot be undone.`}
+                message={`${order.needsReview ? "The amount actually collected by Stripe" : formatMoney(order.total)} will be returned to the customer through Stripe, the order will be cancelled and its items restocked. This cannot be undone.`}
                 confirmLabel="Issue refund"
                 onConfirm={refund}
                 onCancel={() => setConfirmRefund(false)}

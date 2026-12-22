@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../../lib/router";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import useFetch from "../../hooks/useFetch";
 import ProductImage from "../shop/ProductImage";
@@ -16,7 +16,7 @@ function slideLabel(p) {
 }
 
 function useReducedMotion() {
-    const [reduced, setReduced] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+    const [reduced, setReduced] = useState(false);
     useEffect(() => {
         const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
         if (!mq) return undefined;

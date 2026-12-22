@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "../lib/router";
 import {
-    Heart, LayoutDashboard, LogOut, MapPin, Menu, MessageSquareText, Package, ShoppingBag, Star, Store, Tag, Ticket, UserRound, Users, X,
+    CircleHelp, Heart, LayoutDashboard, LogOut, Mail, MapPin, Menu, MessageSquareText, Package, ShoppingBag, Star, Store, Tag, Ticket, UserRound, Users, X,
 } from "lucide-react";
 import Logo from "../components/layout/Logo";
 import ThemeToggle from "../components/layout/ThemeToggle";
@@ -13,6 +13,8 @@ const adminLinks = [
     { name: "Products", to: "/admin/products", icon: Package },
     { name: "Orders", to: "/admin/orders", icon: ShoppingBag },
     { name: "Users", to: "/admin/users", icon: Users },
+    { name: "FAQs", to: "/admin/faqs", icon: CircleHelp },
+    { name: "Newsletter", to: "/admin/newsletter", icon: Mail },
     { name: "Categories", to: "/admin/categories", icon: Tag },
     { name: "Coupons", to: "/admin/coupons", icon: Ticket },
     { name: "Reviews", to: "/admin/reviews", icon: Star },
@@ -24,16 +26,24 @@ const userLinks = [
     { name: "Overview", to: "/user/dashboard", icon: LayoutDashboard },
     { name: "My orders", to: "/user/orders", icon: ShoppingBag },
     { name: "Wishlist", to: "/user/wishlist", icon: Heart },
+    { name: "My reviews", to: "/user/reviews", icon: Star },
     { name: "Addresses", to: "/user/addresses", icon: MapPin },
     { name: "Profile", to: "/user/profile", icon: UserRound },
 ];
 
-export default function DashboardLayout({ role = "user" }) {
+const sellerLinks = [
+    { name: "Overview", to: "/seller/dashboard", icon: LayoutDashboard },
+    { name: "Products", to: "/seller/products", icon: Package },
+    { name: "Orders", to: "/seller/orders", icon: ShoppingBag },
+];
+
+export default function DashboardLayout({ role = "user", children }) {
     const [open, setOpen] = useState(false);
     const { user, logout } = useAuth();
     const location = useLocation();
     const isAdmin = role === "admin";
-    const links = isAdmin ? adminLinks : userLinks;
+    const isSeller = role === "seller";
+    const links = isAdmin ? adminLinks : isSeller ? sellerLinks : userLinks;
     const current = links.find((l) => location.pathname === l.to || location.pathname.startsWith(`${l.to}/`));
 
     const linkClass = ({ isActive }) =>
@@ -57,7 +67,7 @@ export default function DashboardLayout({ role = "user" }) {
                 <div className="border-b border-line px-5 py-4">
                     <p className="truncate text-sm font-semibold">{user?.name}</p>
                     <p className="truncate text-xs text-muted">{user?.email}</p>
-                    <Badge tone={isAdmin ? "warning" : "primary"} className="mt-2">{isAdmin ? "Administrator" : "Customer"}</Badge>
+                    <Badge tone={isAdmin ? "warning" : "primary"} className="mt-2">{isAdmin ? "Administrator" : isSeller ? "Seller" : "Customer"}</Badge>
                 </div>
 
                 <nav className="flex-1 space-y-1 overflow-y-auto p-3">
@@ -91,7 +101,7 @@ export default function DashboardLayout({ role = "user" }) {
                 </header>
 
                 <main id="main" className="mx-auto w-full max-w-7xl p-4 sm:p-6">
-                    <Outlet />
+                    {children}
                 </main>
             </div>
         </div>

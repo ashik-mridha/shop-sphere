@@ -1,9 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { THEME_KEY } from "../lib/config";
 
 const ThemeContext = createContext(null);
+const listeners = new Set();
+let themeOverride = null;
 
-function initialTheme() {
+function getThemeSnapshot() {
+    if (themeOverride) return themeOverride;
+    if (typeof window === "undefined") return "light";
     try {
         const saved = localStorage.getItem(THEME_KEY);
         if (saved === "light" || saved === "dark") return saved;
@@ -13,27 +17,45 @@ function initialTheme() {
     return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+function subscribe(listener) {
+    listeners.add(listener);
+    const onStorage = (event) => {
+        if (event.key !== THEME_KEY) return;
+        themeOverride = null;
+        listener();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => {
+        listeners.delete(listener);
+        window.removeEventListener("storage", onStorage);
+    };
+}
+
 export function ThemeProvider({ children }) {
-    const [theme, setTheme] = useState(initialTheme);
+    const theme = useSyncExternalStore(subscribe, getThemeSnapshot, () => "light");
 
     useEffect(() => {
         document.documentElement.classList.toggle("dark", theme === "dark");
-        try {
-            localStorage.setItem(THEME_KEY, theme);
-        } catch {
-            // ignore
-        }
     }, [theme]);
 
+    const toggleTheme = useCallback(() => {
+        themeOverride = getThemeSnapshot() === "dark" ? "light" : "dark";
+        try {
+            localStorage.setItem(THEME_KEY, themeOverride);
+        } catch {
+            // The setting still applies until the page is reloaded.
+        }
+        listeners.forEach((listener) => listener());
+    }, []);
+
     const value = useMemo(
-        () => ({ theme, toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")) }),
-        [theme]
+        () => ({ theme, toggleTheme }),
+        [theme, toggleTheme]
     );
 
     return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
     const ctx = useContext(ThemeContext);
     if (!ctx) throw new Error("useTheme must be used inside ThemeProvider");

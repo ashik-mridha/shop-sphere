@@ -53,6 +53,7 @@ export const cartStore = {
         };
     },
     getSnapshot: () => state,
+    getServerSnapshot: () => EMPTY,
 
     /** item: { productId, slug, title, image, price, variant?, quantity? } */
     add(item, quantity = 1) {
@@ -80,7 +81,7 @@ export const cartStore = {
 
 /** const { items, couponCode, count, add, remove, setQuantity, setCoupon, clear, lineKey } = useCart() */
 export default function useCart() {
-    const snapshot = useSyncExternalStore(cartStore.subscribe, cartStore.getSnapshot);
+    const snapshot = useSyncExternalStore(cartStore.subscribe, cartStore.getSnapshot, cartStore.getServerSnapshot);
     return {
         ...snapshot,
         count: snapshot.items.reduce((n, i) => n + i.quantity, 0),

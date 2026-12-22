@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../../lib/router";
 import { Check, Heart, Lock, Minus, Plus, RotateCcw, Share2, ShoppingCart, Truck } from "lucide-react";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";

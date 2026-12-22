@@ -63,7 +63,7 @@ function defaults(product) {
 }
 
 /** Rendered only while open, so every open starts from fresh defaults. */
-export default function ProductForm({ product, categories, onClose, onSaved }) {
+export default function ProductForm({ product, categories, onClose, onSaved, apiBase = "/admin/products" }) {
     const [saving, setSaving] = useState(false);
     const editing = Boolean(product);
     const {
@@ -103,8 +103,8 @@ export default function ProductForm({ product, categories, onClose, onSaved }) {
         };
         setSaving(true);
         try {
-            if (editing) await api.patch(`/admin/products/${product._id}`, body);
-            else await api.post("/admin/products", body);
+            if (editing) await api.patch(`${apiBase}/${product._id}`, body);
+            else await api.post(apiBase, body);
             toast.success(editing ? "Product updated" : "Product created");
             onSaved();
         } catch (error) {

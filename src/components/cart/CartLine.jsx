@@ -1,11 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link } from "../../lib/router";
 import { AlertTriangle, Minus, Plus, Trash2 } from "lucide-react";
 import LazyImage from "../ui/LazyImage";
 import { formatMoney } from "../../lib/format";
 
 export default function CartLine({ item, line, lineKey, onQuantity, onRemove }) {
-    const unitPrice = line?.unitPrice ?? item.price;
-    const max = line && line.stock > 0 ? Math.min(99, line.stock) : 99;
+    const unitPrice = line?.unitPrice;
+    const max = line ? Math.min(99, line.stock) : 99;
     const variantText = [item.variant?.color, item.variant?.size].filter(Boolean).join(" / ");
     const href = `/shop/${item.slug || item.productId}`;
 
@@ -25,9 +25,9 @@ export default function CartLine({ item, line, lineKey, onQuantity, onRemove }) 
                     <div className="min-w-0">
                         <Link to={href} className="line-clamp-2 text-sm font-semibold hover:text-primary sm:text-base">{item.title}</Link>
                         {variantText && <p className="mt-0.5 text-xs text-muted">{variantText}</p>}
-                        <p className="mt-1 text-sm text-muted">{formatMoney(unitPrice)} each</p>
+                        <p className="mt-1 text-sm text-muted">{unitPrice == null ? "Checking price…" : `${formatMoney(unitPrice)} each`}</p>
                     </div>
-                    <p className="shrink-0 text-sm font-bold sm:text-base">{formatMoney(unitPrice * item.quantity)}</p>
+                    <p className="shrink-0 text-sm font-bold sm:text-base">{unitPrice == null ? "—" : formatMoney(unitPrice * item.quantity)}</p>
                 </div>
 
                 <div className="mt-auto flex items-center justify-between gap-3 pt-3">

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "../../lib/router";
 import { Heart, ShoppingCart } from "lucide-react";
 import toast from "react-hot-toast";
 import ProductImage from "./ProductImage";

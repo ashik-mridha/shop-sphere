@@ -1,5 +1,5 @@
-// Empty VITE_API_URL = same origin (the Vite dev server proxies /api to the backend, see vite.config.js).
-export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+// Empty API URL keeps browser requests on the Next.js origin; production can proxy /api to the Express API.
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 
 export const SITE_NAME = "ShopSphere";
 export const SITE_TAGLINE = "Quality tech and everyday essentials, delivered.";

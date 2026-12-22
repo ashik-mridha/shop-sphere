@@ -1,5 +1,6 @@
 import { API_URL } from "./config";
 import { clearFetchCache } from "./fetchCache";
+import { clearAuthToken, getAuthToken, refreshAuthToken } from "./auth-token";
 
 export class ApiError extends Error {
     constructor(message, status, details) {
@@ -20,22 +21,51 @@ export function withParams(path, params) {
     return str ? `${path}${path.includes("?") ? "&" : "?"}${str}` : path;
 }
 
+function requiresAuthentication(method, path) {
+    return (
+        /^\/(account|wishlist|addresses|orders|payments|seller|admin)(\/|$)/.test(path) ||
+        (method !== "GET" && /^\/products\/[^/]+\/reviews$/.test(path)) ||
+        (method !== "GET" && /^\/reviews\/[^/]+\/helpful$/.test(path))
+    );
+}
+
+async function sendRequest(method, path, body, signal, token) {
+    return fetch(`${API_URL}/api${path}`, {
+        method,
+        credentials: "include",
+        signal,
+        headers: {
+            Accept: "application/json",
+            ...(body !== undefined && { "Content-Type": "application/json" }),
+            ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+}
+
 async function request(method, path, { body, params, signal } = {}) {
+    const url = withParams(path, params);
+    const protectedRequest = requiresAuthentication(method, path);
+    let token = protectedRequest ? getAuthToken() || (await refreshAuthToken()) : null;
     let response;
     try {
-        response = await fetch(`${API_URL}/api${withParams(path, params)}`, {
-            method,
-            credentials: "include",
-            signal,
-            headers: {
-                Accept: "application/json",
-                ...(body !== undefined && { "Content-Type": "application/json" }),
-            },
-            body: body !== undefined ? JSON.stringify(body) : undefined,
-        });
+        response = await sendRequest(method, url, body, signal, token);
     } catch (error) {
         if (error.name === "AbortError") throw error;
         throw new ApiError("Cannot reach the server. Check your connection and try again.", 0);
+    }
+
+    if (protectedRequest && response.status === 401) {
+        clearAuthToken();
+        token = await refreshAuthToken();
+        if (token) {
+            try {
+                response = await sendRequest(method, url, body, signal, token);
+            } catch (error) {
+                if (error.name === "AbortError") throw error;
+                throw new ApiError("Cannot reach the server. Check your connection and try again.", 0);
+            }
+        }
     }
 
     let json = null;

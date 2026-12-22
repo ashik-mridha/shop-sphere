@@ -1,5 +1,5 @@
 import { BadgeCheck, Quote } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "../../lib/router";
 import useFetch from "../../hooks/useFetch";
 import StarRating from "../ui/StarRating";
 import Skeleton from "../ui/Skeleton";
