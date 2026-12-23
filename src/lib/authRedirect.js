@@ -19,7 +19,7 @@ export function resolveDestination(role, wanted) {
     if (!path) return dashboardFor(role);
     if (path.startsWith("/admin") && normalizedRole !== "admin") return dashboardFor(role);
     if (path.startsWith("/seller") && normalizedRole !== "seller") return dashboardFor(role);
-    if (path.startsWith("/user") && normalizedRole !== "user") return dashboardFor(role);
+    if (path.startsWith("/user") && !["user", "customer"].includes(normalizedRole)) return dashboardFor(role);
     return path;
 }
 

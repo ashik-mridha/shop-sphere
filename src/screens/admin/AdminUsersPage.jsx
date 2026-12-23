@@ -105,7 +105,7 @@ export default function AdminUsersPage() {
                 />
                 <Select label="Role" value={role} onChange={reset(setRole)}>
                     <option value="all">All roles</option>
-                    <option value="user">Customers</option>
+                    <option value="customer">Customers</option>
                     <option value="seller">Sellers</option>
                     <option value="admin">Admins</option>
                 </Select>
@@ -206,7 +206,8 @@ export default function AdminUsersPage() {
             >
                 <p className="mb-4 text-sm text-muted">{dialog?.message}</p>
                 <Select label="Role" value={targetRole} onChange={(event) => setTargetRole(event.target.value)}>
-                    <option value="user">Customer</option>
+                    <option value="customer">Customer</option>
+                    {targetRole === "user" && <option value="user">Legacy customer</option>}
                     <option value="seller">Seller</option>
                 </Select>
             </Modal>

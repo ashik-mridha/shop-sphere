@@ -16,7 +16,7 @@ function GoogleIcon() {
 }
 
 /** `from` = page the visitor originally wanted (or null). The role-based landing is decided after sign-in at /auth/redirect. */
-export default function GoogleButton({ from = null, disabled, onError, onBusyChange }) {
+export default function GoogleButton({ from = null, registrationRole, disabled, onError, onBusyChange }) {
     const [busy, setBusy] = useState(false);
 
     async function go() {
@@ -26,6 +26,7 @@ export default function GoogleButton({ from = null, disabled, onError, onBusyCha
         try {
             const res = await authClient.signIn.social({
                 provider: "google",
+                ...(registrationRole && { additionalData: { registrationRole } }),
                 callbackURL: `${window.location.origin}/auth/redirect`,
                 errorCallbackURL: `${window.location.origin}/login`,
                 newUserCallbackURL: `${window.location.origin}/auth/redirect`,

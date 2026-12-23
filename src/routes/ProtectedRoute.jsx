@@ -2,7 +2,7 @@ import { Navigate, useLocation } from "../lib/router";
 import Spinner from "../components/ui/Spinner";
 import useAuth from "../hooks/useAuth";
 
-/** allowedRole: "user" | "seller" | "admin" (omit = any signed-in user). */
+/** allowedRole: "customer" | "seller" | "admin" (legacy "user" accounts remain customers). */
 export default function ProtectedRoute({ allowedRole, children }) {
     const { user, isPending, isLoggedIn, dashboardPath } = useAuth();
     const location = useLocation();
@@ -11,6 +11,7 @@ export default function ProtectedRoute({ allowedRole, children }) {
     if (!isLoggedIn) return <Navigate to="/login" state={{ from: location }} replace />;
     if (user.banned) return <Navigate to="/login?error=blocked" replace />;
 
-    if (allowedRole && user.role !== allowedRole) return <Navigate to={dashboardPath} replace />;
+    const roleMatches = user.role === allowedRole || (allowedRole === "customer" && user.role === "user");
+    if (allowedRole && !roleMatches) return <Navigate to={dashboardPath} replace />;
     return children;
 }

@@ -5,7 +5,7 @@ import ProtectedRoute from "../../src/routes/ProtectedRoute";
 
 export default function UserLayout({ children }) {
     return (
-        <ProtectedRoute allowedRole="user">
+        <ProtectedRoute allowedRole="customer">
             <DashboardLayout role="user">{children}</DashboardLayout>
         </ProtectedRoute>
     );
