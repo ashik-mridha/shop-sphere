@@ -39,7 +39,7 @@ export default function AddressForm({ formId, address, onSubmit }) {
             <Select label="Country" required error={errors.country?.message} {...register("country")}>
                 {COUNTRIES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             </Select>
-            
+             
             <Checkbox className="sm:col-span-2" label="Use as my default shipping address" {...register("isDefault")} /> 
         </form>
     );
