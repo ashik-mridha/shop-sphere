@@ -79,7 +79,9 @@ export default function Footer() {
                 </div>
 
                 <div className="grid gap-10 py-10 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-                    <div>
+                    
+                    <div> 
+
                         <Logo />
                         <p className="mt-3 max-w-xs text-sm text-muted">{SITE_TAGLINE}</p>
                         <form onSubmit={subscribe} className="mt-5 max-w-sm">
